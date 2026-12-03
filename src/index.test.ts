@@ -470,6 +470,27 @@ describe('Ginger Library - Comprehensive Tests', () => {
         })
       })
 
+      it('should return the existing record when there is nothing to update', async () => {
+        const noTimestamps = createService({
+          table: 'users',
+          db,
+          rowSchema: UserRowSchema,
+          createSchema: UserCreateSchema,
+          updateSchema: UserUpdateSchema,
+        })
+
+        const result = await noTimestamps.update(1, {}, { auth: {} })
+
+        expect(result).toEqual({
+          id: 1,
+          name: 'John Doe',
+          email: 'john@test.com',
+          tenant_id: 'tenant-1',
+          created_at: '2024-01-01T00:00:00Z',
+          updated_at: null,
+        })
+      })
+
       it('should throw NotFoundError for non-existent record', async () => {
         await expect(
           testService.update(999, { name: 'Updated' }, { auth: {} }),

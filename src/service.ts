@@ -1065,17 +1065,22 @@ export class Service<
         Object.assign(where, scope)
       }
 
-      // Build and execute update
-      const { text: query, values: params } = buildUpdate(
-        this.table,
-        processedData,
-        where,
-      )
-      const stmt = this.db.prepare(query)
-      const result = await stmt.bind(...params).run()
+      // Build and execute update. With nothing to set (empty body, or every
+      // key stripped by updateSchema, and no updatedAt timestamp) the UPDATE
+      // would be `SET  WHERE`, a syntax error in SQLite. Skip it: the record
+      // below is read back unchanged.
+      if (Object.keys(processedData).length > 0) {
+        const { text: query, values: params } = buildUpdate(
+          this.table,
+          processedData,
+          where,
+        )
+        const stmt = this.db.prepare(query)
+        const result = await stmt.bind(...params).run()
 
-      if (!result.success) {
-        throw new DatabaseError('Failed to update record')
+        if (!result.success) {
+          throw new DatabaseError('Failed to update record')
+        }
       }
 
       // Get the updated record
